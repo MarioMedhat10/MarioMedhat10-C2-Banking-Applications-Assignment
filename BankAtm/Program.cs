@@ -25,10 +25,19 @@ if (!authenticated)
     return;
 }
 
-// ATM Services
 decimal balance = 15000m;
 bool continueSession = true;
+int available200Notes = 20;
+int available100Notes = 30;
 
+// Withdrawal rules
+const decimal minWithdraw = 100m;
+const decimal maxWithdraw = 5_000m;
+const decimal dailyWithdrawLimit = 10_000m;
+const decimal withdrawAmountStep = 100m;
+decimal totalWithdrawn = 0m;
+
+// ATM Services
 while (continueSession)
 {
     Console.WriteLine();
@@ -46,7 +55,61 @@ while (continueSession)
     }
     else if (choice == "2")
     {
-        Console.WriteLine("Withdrawal functionality will be added later.");
+        Console.Write("Amount to withdraw: ");
+        string withdrawalInput = Console.ReadLine() ?? "";
+
+        decimal availableAtmCash = available200Notes * twoHundredNoteValue + available100Notes * hundredNoteValue;
+
+        if (!decimal.TryParse(withdrawalInput, out decimal amount))
+        {
+            Console.WriteLine("Withdrawal rejected: enter a valid amount.");
+        }
+        else if (amount < minWithdraw)
+        {
+            Console.WriteLine($"Withdrawal rejected: minimum withdrawal is {minWithdraw} EGP.");
+        }
+        else if (amount > maxWithdraw)
+        {
+            Console.WriteLine($"Withdrawal rejected: maximum withdrawal is {maxWithdraw} EGP.");
+        }
+        else if (amount % withdrawAmountStep != 0)
+        {
+            Console.WriteLine($"Withdrawal rejected: amount must be a multiple of {withdrawAmountStep} EGP.");
+        }
+        else if (amount > balance)
+        {
+            Console.WriteLine("Withdrawal rejected: not enough balance.");
+        }
+        else if (amount > dailyWithdrawLimit - totalWithdrawn)
+        {
+            Console.WriteLine("Withdrawal rejected: daily limit exceeded.");
+        }
+        else if (amount > availableAtmCash)
+        {
+            Console.WriteLine($"Withdrawal rejected: only {availableAtmCash:F2} EGP is left in the ATM.");
+        }
+        else
+        {
+            // Calculate the 200-first note combination before changing the balance or ATM inventory.
+            int notes200ToGive = Math.Min((int)(amount / 200m), available200Notes);
+            decimal remainder = amount - notes200ToGive * 200m;
+            int notes100ToGive = (int)(remainder / 100m);
+
+            if (notes100ToGive > available100Notes)
+            {
+                Console.WriteLine("Withdrawal rejected: ATM cannot give the exact amount.");
+            }
+            else
+            {
+                balance -= amount;
+                totalWithdrawn += amount;
+                available200Notes -= notes200ToGive;
+                available100Notes -= notes100ToGive;
+
+                Console.WriteLine("Withdrawal successful.");
+                Console.WriteLine($"Please take your cash: {notes200ToGive} x 200 EGP, {notes100ToGive} x 100 EGP.");
+            }
+        }
     }
     else if (choice == "3")
     {
