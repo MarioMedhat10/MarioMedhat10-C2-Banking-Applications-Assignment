@@ -29,6 +29,8 @@ decimal balance = 15000m;
 bool continueSession = true;
 int available200Notes = 20;
 int available100Notes = 30;
+const decimal hundredNoteValue = 100m;
+const decimal twoHundredNoteValue = 200m;
 
 // Withdrawal rules
 const decimal minWithdraw = 100m;
@@ -36,6 +38,10 @@ const decimal maxWithdraw = 5_000m;
 const decimal dailyWithdrawLimit = 10_000m;
 const decimal withdrawAmountStep = 100m;
 decimal totalWithdrawn = 0m;
+
+// Deposit rules
+const decimal maxDepositPerTransaction = 20_000m;
+decimal totalDeposited = 0m;
 
 // ATM Services
 while (continueSession)
@@ -91,9 +97,9 @@ while (continueSession)
         else
         {
             // Calculate the 200-first note combination before changing the balance or ATM inventory.
-            int notes200ToGive = Math.Min((int)(amount / 200m), available200Notes);
-            decimal remainder = amount - notes200ToGive * 200m;
-            int notes100ToGive = (int)(remainder / 100m);
+            int notes200ToGive = Math.Min((int)(amount / twoHundredNoteValue), available200Notes);
+            decimal remainder = amount - notes200ToGive * twoHundredNoteValue;
+            int notes100ToGive = (int)(remainder / hundredNoteValue);
 
             if (notes100ToGive > available100Notes)
             {
@@ -107,13 +113,69 @@ while (continueSession)
                 available100Notes -= notes100ToGive;
 
                 Console.WriteLine("Withdrawal successful.");
-                Console.WriteLine($"Please take your cash: {notes200ToGive} x 200 EGP, {notes100ToGive} x 100 EGP.");
+                Console.WriteLine($"Please take your cash: {notes200ToGive} x {twoHundredNoteValue} EGP, {notes100ToGive} x {hundredNoteValue} EGP.");
             }
         }
     }
     else if (choice == "3")
     {
-        Console.WriteLine("Deposit functionality will be added later.");
+        Console.Write("How many banknotes do you have? ");
+        string banknoteCountInput = Console.ReadLine() ?? "";
+
+        if (!int.TryParse(banknoteCountInput, out int banknoteCount) || banknoteCount < 0)
+        {
+            Console.WriteLine("Invalid number of banknotes.");
+        }
+        else
+        {
+            decimal depositAmount = 0m;
+            int accepted100Notes = 0;
+            int accepted200Notes = 0;
+            bool stopDeposit = false;
+
+            for (int noteNumber = 1; noteNumber <= banknoteCount && !stopDeposit; noteNumber++)
+            {
+                Console.Write($"Enter banknote {noteNumber} value: ");
+                string banknoteInput = Console.ReadLine() ?? "";
+
+                if (!decimal.TryParse(banknoteInput, out decimal banknoteValue) ||
+                    (banknoteValue != hundredNoteValue && banknoteValue != twoHundredNoteValue))
+                {
+                    Console.WriteLine($"Banknote rejected: only {hundredNoteValue} and {twoHundredNoteValue} EGP notes are accepted.");
+                }
+                else if (depositAmount + banknoteValue > maxDepositPerTransaction)
+                {
+                    Console.WriteLine($"Deposit stopped: maximum deposit is {maxDepositPerTransaction:F2} EGP.");
+                    stopDeposit = true;
+                }
+                else
+                {
+                    depositAmount += banknoteValue;
+
+                    if (banknoteValue == hundredNoteValue)
+                    {
+                        accepted100Notes++;
+                    }
+                    else
+                    {
+                        accepted200Notes++;
+                    }
+                }
+            }
+
+            if (depositAmount == 0m)
+            {
+                Console.WriteLine("No deposit was made.");
+            }
+            else
+            {
+                Console.WriteLine($"Accepted deposit: {depositAmount:F2} EGP");
+                balance += depositAmount;
+                totalDeposited += depositAmount;
+                available100Notes += accepted100Notes;
+                available200Notes += accepted200Notes;
+            }
+        }
     }
     else if (choice == "4")
     {
