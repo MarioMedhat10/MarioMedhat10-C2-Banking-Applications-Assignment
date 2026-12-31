@@ -25,7 +25,8 @@ if (!authenticated)
     return;
 }
 
-decimal balance = 15000m;
+const decimal openingBalance = 15_000m;
+decimal balance = openingBalance;
 bool continueSession = true;
 int available200Notes = 20;
 int available100Notes = 30;
@@ -179,6 +180,29 @@ while (continueSession)
     }
     else if (choice == "4")
     {
+        string balanceStatus;
+
+        if (balance > openingBalance)
+        {
+            balanceStatus = "Increased";
+        }
+        else if (balance < openingBalance)
+        {
+            balanceStatus = "Decreased";
+        }
+        else
+        {
+            balanceStatus = "Unchanged";
+        }
+
+        Console.WriteLine();
+        Console.WriteLine("===== SESSION SUMMARY =====");
+        Console.WriteLine($"Opening balance : {openingBalance:F2} EGP");
+        Console.WriteLine($"Total withdrawn : {totalWithdrawn:F2} EGP");
+        Console.WriteLine($"Total deposited : {totalDeposited:F2} EGP");
+        Console.WriteLine($"Final balance   : {balance:F2} EGP");
+        Console.WriteLine($"Balance status  : {balanceStatus}");
+
         continueSession = false;
     }
     else
