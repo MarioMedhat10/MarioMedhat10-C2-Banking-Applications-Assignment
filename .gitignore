@@ -2,3 +2,8 @@
 BankAtm/bin
 BankAtm/obj
 BankAtm/.vs
+
+# For SmartLoanManagement Solution
+SmartLoanManagement/bin
+SmartLoanManagement/obj
+SmartLoanManagement/.vs
